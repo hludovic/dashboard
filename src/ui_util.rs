@@ -74,7 +74,8 @@ pub fn pill(ui: &mut Ui, text: &str, color: Color32) {
 /// Bouton plein dans la couleur d'accent
 pub fn primary_button(ui: &mut Ui, c: &Colors, text: &str) -> Response {
     ui.add(
-        egui::Button::new(RichText::new(text).color(c.on(c.ink)).strong())
+        // pas de .strong() : egui remplacerait la couleur du texte par celle du gras
+        egui::Button::new(RichText::new(text).color(c.on(c.ink)))
             .fill(c.ink)
             .stroke(Stroke::new(1.0, c.ink)),
     )

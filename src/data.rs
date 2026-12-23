@@ -38,6 +38,8 @@ pub struct Data {
     pub cat_order: Vec<String>,
     pub pw_history: Vec<PwEntry>,
     pub next_id: u64,
+    /// proxy saisi à la main ("hôte:port"), vide = automatique
+    pub proxy: String,
 }
 
 impl Data {

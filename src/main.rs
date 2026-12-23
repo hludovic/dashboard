@@ -7,6 +7,7 @@ mod calendar;
 mod clocks;
 mod data;
 mod favorites;
+mod proxy;
 mod theme;
 mod todo;
 mod tools;

@@ -267,14 +267,18 @@ impl Dashboard {
 
         if self.fav_manage {
             ui.add_space(10.0);
-            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                if ui.button("Importer").clicked() {
-                    self.import_favorites();
-                }
-                if ui.button("Exporter").clicked() {
-                    self.export_favorites();
-                }
-            });
+            ui.allocate_ui_with_layout(
+                vec2(ui.available_width(), 28.0),
+                Layout::right_to_left(Align::Center),
+                |ui| {
+                    if ui.button("Importer").clicked() {
+                        self.import_favorites();
+                    }
+                    if ui.button("Exporter").clicked() {
+                        self.export_favorites();
+                    }
+                },
+            );
         }
         if let Some((msg, t)) = &self.fav_msg {
             if t.elapsed().as_secs() < 4 {
@@ -501,14 +505,18 @@ impl Dashboard {
                     ui.label(RichText::new(&ed.err).size(12.5).color(c.down));
                 }
                 ui.add_space(8.0);
-                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                    if primary_button(ui, &c, "Enregistrer").clicked() {
-                        save = true;
-                    }
-                    if ui.button("Annuler").clicked() {
-                        cancel = true;
-                    }
-                });
+                ui.allocate_ui_with_layout(
+                    vec2(ui.available_width(), 28.0),
+                    Layout::right_to_left(Align::Center),
+                    |ui| {
+                        if primary_button(ui, &c, "Enregistrer").clicked() {
+                            save = true;
+                        }
+                        if ui.button("Annuler").clicked() {
+                            cancel = true;
+                        }
+                    },
+                );
             });
         if ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
             cancel = true;

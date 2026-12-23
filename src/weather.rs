@@ -30,7 +30,8 @@ pub struct Weather {
 pub enum WState {
     Loading,
     Ready(Weather),
-    Failed(String),
+    /// message court, détail technique
+    Failed(String, String),
 }
 
 pub struct WeatherService {
@@ -51,7 +52,7 @@ impl Default for WeatherService {
 
 impl WeatherService {
     /// Lance un relevé en arrière-plan au démarrage, puis toutes les 30 minutes
-    pub fn tick(&mut self, ctx: &egui::Context) {
+    pub fn tick(&mut self, ctx: &egui::Context, proxy: &str) {
         let due = self.last.map_or(true, |t| t.elapsed() >= Duration::from_secs(30 * 60));
         if !due || self.busy.load(Ordering::SeqCst) {
             return;
@@ -61,15 +62,23 @@ impl WeatherService {
         let state = self.state.clone();
         let busy = self.busy.clone();
         let ctx = ctx.clone();
+        let proxy = proxy.to_string();
         std::thread::spawn(move || {
-            let result = fetch();
+            let (agent, used) = crate::proxy::agent(&proxy);
+            let result = fetch(&agent).map_err(|e| {
+                let detail = match &used {
+                    Some(p) => format!("Proxy : {p}\n{e}"),
+                    None => format!("Sans proxy\n{e}"),
+                };
+                (crate::proxy::explain(&e, &used), detail)
+            });
             if let Ok(mut s) = state.lock() {
                 match result {
                     Ok(w) => *s = WState::Ready(w),
                     // en cas d'échec, on garde la dernière météo connue
-                    Err(e) => {
+                    Err((short, detail)) => {
                         if !matches!(*s, WState::Ready(_)) {
-                            *s = WState::Failed(e)
+                            *s = WState::Failed(short, detail)
                         }
                     }
                 }
@@ -79,14 +88,24 @@ impl WeatherService {
         });
     }
 
+    /// Nouvel essai immédiat (bouton Réessayer, proxy modifié)
+    pub fn retry(&mut self) {
+        self.last = None;
+        if let Ok(mut s) = self.state.lock() {
+            if matches!(*s, WState::Failed(..)) {
+                *s = WState::Loading;
+            }
+        }
+    }
+
     pub fn snapshot(&self) -> WState {
         self.state.lock().map(|s| s.clone()).unwrap_or(WState::Loading)
     }
 }
 
-fn fetch() -> Result<Weather, String> {
-    let v: serde_json::Value = ureq::get(URL)
-        .timeout(Duration::from_secs(15))
+fn fetch(agent: &ureq::Agent) -> Result<Weather, String> {
+    let v: serde_json::Value = agent
+        .get(URL)
         .call()
         .map_err(|e| e.to_string())?
         .into_json()
@@ -141,13 +160,19 @@ impl Dashboard {
             WState::Loading => {
                 ui.label(RichText::new("Chargement…").color(c.muted));
             }
-            WState::Failed(e) => {
-                ui.label(RichText::new("Météo indisponible pour le moment").color(c.muted));
-                ui.label(
-                    RichText::new(format!("Nouvel essai dans 30 minutes. ({e})"))
-                        .size(11.5)
-                        .color(c.muted),
-                );
+            WState::Failed(short, detail) => {
+                ui.label(RichText::new("Météo indisponible").color(c.muted));
+                ui.label(RichText::new(short).size(12.0).color(c.muted))
+                    .on_hover_text(detail);
+                ui.add_space(4.0);
+                ui.horizontal(|ui| {
+                    if ui.button("Réessayer").clicked() {
+                        self.weather.retry();
+                    }
+                    if ui.link(RichText::new("Régler le proxy").size(12.0)).clicked() {
+                        self.show_settings = true;
+                    }
+                });
             }
             WState::Ready(w) => {
                 let (desc, icon) = describe(w.code, w.is_day);

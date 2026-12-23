@@ -3,7 +3,7 @@ use crate::theme::Colors;
 use crate::ui_util::{eyebrow, JOURS_COURTS, MOIS_COURTS};
 use chrono::{Datelike, NaiveDateTime, Timelike, Utc};
 use chrono_tz::{America::Guadeloupe, Europe::Paris};
-use eframe::egui::{Align, Layout, RichText, Ui};
+use eframe::egui::{self, Align, Layout, RichText, Ui};
 
 pub fn show(ui: &mut Ui, c: &Colors) {
     let now = Utc::now();
@@ -19,21 +19,26 @@ pub fn show(ui: &mut Ui, c: &Colors) {
 
 fn clock(ui: &mut Ui, c: &Colors, city: &str, t: NaiveDateTime, diff: Option<f64>) {
     eyebrow(ui, c, city);
-    ui.with_layout(Layout::left_to_right(Align::Max), |ui| {
-        ui.spacing_mut().item_spacing.x = 2.0;
-        ui.label(
-            RichText::new(format!("{:02}:{:02}", t.hour(), t.minute()))
-                .monospace()
-                .size(28.0)
-                .strong(),
-        );
-        ui.label(
-            RichText::new(format!(":{:02}", t.second()))
-                .monospace()
-                .size(14.0)
-                .color(c.muted),
-        );
-    });
+    // hauteur bornée : sinon la mise en page prend toute la colonne et pousse la suite hors de la fenêtre
+    ui.allocate_ui_with_layout(
+        egui::vec2(ui.available_width(), 36.0),
+        Layout::left_to_right(Align::Max),
+        |ui| {
+            ui.spacing_mut().item_spacing.x = 2.0;
+            ui.label(
+                RichText::new(format!("{:02}:{:02}", t.hour(), t.minute()))
+                    .monospace()
+                    .size(28.0)
+                    .strong(),
+            );
+            ui.label(
+                RichText::new(format!(":{:02}", t.second()))
+                    .monospace()
+                    .size(14.0)
+                    .color(c.muted),
+            );
+        },
+    );
     ui.horizontal(|ui| {
         let jour = JOURS_COURTS[t.weekday().num_days_from_monday() as usize];
         ui.label(

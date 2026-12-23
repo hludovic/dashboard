@@ -152,6 +152,24 @@ impl Dashboard {
                 if before != (self.data.palette, self.data.mode) {
                     self.dirty = true;
                 }
+                ui.add_space(10.0);
+                eyebrow(ui, &c, "Proxy Internet");
+                let r = ui.add(
+                    egui::TextEdit::singleline(&mut self.data.proxy)
+                        .hint_text("Automatique (réglages de Windows)")
+                        .desired_width(f32::INFINITY),
+                );
+                if r.changed() {
+                    self.dirty = true;
+                }
+                if r.lost_focus() {
+                    self.weather.retry();
+                }
+                ui.label(
+                    RichText::new("Laisse vide pour utiliser le proxy de Windows. Sinon : adresse:port, par exemple proxy.exemple.fr:8080.")
+                        .size(11.5)
+                        .color(c.muted),
+                );
             });
         self.show_settings = open;
     }
@@ -200,7 +218,7 @@ impl eframe::App for Dashboard {
         };
         self.colors = Colors::new(self.data.palette, dark);
         self.apply_style(ctx);
-        self.weather.tick(ctx);
+        self.weather.tick(ctx, &self.data.proxy);
         let c = self.colors;
 
         egui::TopBottomPanel::top("haut")

@@ -126,7 +126,8 @@ impl Colors {
         w.active.bg_fill = self.ink_soft;
         w.active.weak_bg_fill = self.ink_soft;
         w.active.bg_stroke = ink;
-        w.active.fg_stroke = Stroke::new(1.5, self.ink);
+        // egui prend cette couleur pour le texte en gras : on garde la couleur du texte, pas l'accent
+        w.active.fg_stroke = Stroke::new(1.5, self.fg);
         w.open.bg_fill = self.ink_soft;
         w.open.weak_bg_fill = self.ink_soft;
         w.open.bg_stroke = ink;

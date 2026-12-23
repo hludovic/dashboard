@@ -70,15 +70,19 @@ impl Dashboard {
 
         if self.data.todos.iter().any(|t| t.done) {
             ui.add_space(4.0);
-            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                if ui
-                    .link(RichText::new("Retirer les tâches faites").size(12.5).color(c.muted))
-                    .clicked()
-                {
-                    self.data.todos.retain(|t| !t.done);
-                    self.dirty = true;
-                }
-            });
+            ui.allocate_ui_with_layout(
+                egui::vec2(ui.available_width(), 22.0),
+                Layout::right_to_left(Align::Center),
+                |ui| {
+                    if ui
+                        .link(RichText::new("Retirer les tâches faites").size(12.5).color(c.muted))
+                        .clicked()
+                    {
+                        self.data.todos.retain(|t| !t.done);
+                        self.dirty = true;
+                    }
+                },
+            );
         }
     }
 }
