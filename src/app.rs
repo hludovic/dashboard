@@ -43,7 +43,8 @@ pub struct Dashboard {
 }
 
 impl Dashboard {
-    pub fn new(_cc: &eframe::CreationContext<'_>) -> Self {
+    pub fn new(cc: &eframe::CreationContext<'_>) -> Self {
+        install_fallback_fonts(&cc.egui_ctx);
         let data = Data::load();
         let sys_dark = system_is_dark();
         let today = Local::now().date_naive();
@@ -130,7 +131,7 @@ impl Dashboard {
                 ui.add_enabled_ui(!dracula, |ui| {
                     ui.horizontal(|ui| {
                         ui.selectable_value(&mut self.data.mode, Mode::Light, "☀ Clair");
-                        ui.selectable_value(&mut self.data.mode, Mode::Dark, "☾ Sombre");
+                        ui.selectable_value(&mut self.data.mode, Mode::Dark, "🌙 Sombre");
                         ui.selectable_value(&mut self.data.mode, Mode::Auto, "Auto");
                     });
                 });
@@ -153,6 +154,17 @@ impl Dashboard {
                     self.dirty = true;
                 }
                 ui.add_space(10.0);
+                eyebrow(ui, &c, "Météo");
+                let mut show_weather = !self.data.hide_weather;
+                if ui.checkbox(&mut show_weather, "Afficher la case Météo").changed() {
+                    self.data.hide_weather = !show_weather;
+                    self.dirty = true;
+                    if show_weather {
+                        self.weather.retry();
+                    }
+                }
+                ui.add_space(10.0);
+                ui.add_enabled_ui(!self.data.hide_weather, |ui| {
                 eyebrow(ui, &c, "Proxy Internet");
                 let r = ui.add(
                     egui::TextEdit::singleline(&mut self.data.proxy)
@@ -170,6 +182,7 @@ impl Dashboard {
                         .size(11.5)
                         .color(c.muted),
                 );
+                });
             });
         self.show_settings = open;
     }
@@ -199,8 +212,10 @@ impl Dashboard {
         card(ui, &c, |ui| clocks::show(ui, &c));
         ui.add_space(16.0);
         card(ui, &c, |ui| self.ui_calendar(ui));
-        ui.add_space(16.0);
-        card(ui, &c, |ui| self.ui_weather(ui));
+        if !self.data.hide_weather {
+            ui.add_space(16.0);
+            card(ui, &c, |ui| self.ui_weather(ui));
+        }
     }
 }
 
@@ -218,7 +233,9 @@ impl eframe::App for Dashboard {
         };
         self.colors = Colors::new(self.data.palette, dark);
         self.apply_style(ctx);
-        self.weather.tick(ctx, &self.data.proxy);
+        if !self.data.hide_weather {
+            self.weather.tick(ctx, &self.data.proxy);
+        }
         let c = self.colors;
 
         egui::TopBottomPanel::top("haut")
@@ -273,4 +290,23 @@ impl eframe::App for Dashboard {
         // l'horloge avance à la seconde
         ctx.request_repaint_after(Duration::from_secs(1));
     }
+}
+
+/// Polices de Windows ajoutées en secours : la police intégrée d'egui n'a pas
+/// certains symboles (flèches ← → ↑ ↓, etc.), qui s'affichaient en carrés vides.
+fn install_fallback_fonts(ctx: &egui::Context) {
+    let mut fonts = egui::FontDefinitions::default();
+    let dir = std::env::var("WINDIR").unwrap_or_else(|_| "C:\\Windows".to_string());
+    for (name, file) in [("segoe-ui", "segoeui.ttf"), ("segoe-symbol", "seguisym.ttf")] {
+        let path = std::path::Path::new(&dir).join("Fonts").join(file);
+        if let Ok(bytes) = std::fs::read(path) {
+            fonts
+                .font_data
+                .insert(name.to_owned(), egui::FontData::from_owned(bytes));
+            for family in [egui::FontFamily::Proportional, egui::FontFamily::Monospace] {
+                fonts.families.entry(family).or_default().push(name.to_owned());
+            }
+        }
+    }
+    ctx.set_fonts(fonts);
 }

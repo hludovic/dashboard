@@ -40,6 +40,8 @@ pub struct Data {
     pub next_id: u64,
     /// proxy saisi à la main ("hôte:port"), vide = automatique
     pub proxy: String,
+    /// case Météo masquée dans les Paramètres
+    pub hide_weather: bool,
 }
 
 impl Data {

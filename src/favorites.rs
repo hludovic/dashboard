@@ -371,10 +371,10 @@ impl Dashboard {
                                 if ui.small_button("Modifier").clicked() {
                                     *act = Some(Act::Edit(f.id));
                                 }
-                                if ui.small_button("↓").on_hover_text("Reculer").clicked() {
+                                if ui.small_button("→").on_hover_text("Reculer").clicked() {
                                     *act = Some(Act::MoveFav(f.id, 1));
                                 }
-                                if ui.small_button("↑").on_hover_text("Avancer").clicked() {
+                                if ui.small_button("←").on_hover_text("Avancer").clicked() {
                                     *act = Some(Act::MoveFav(f.id, -1));
                                 }
                             }
