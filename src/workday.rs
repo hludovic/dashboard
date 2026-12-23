@@ -84,7 +84,7 @@ pub fn show(ui: &mut Ui, c: &Colors) {
     let x1 = rect.left() + rect.width() * at(BACK) as f32;
     {
         let p = ui.painter();
-        p.rect(rect, 8.0, c.bg, Stroke::new(1.0, c.line));
+        p.rect(rect, 8.0, c.bg, Stroke::new(1.0_f32, c.line));
         if pos > 0.0 {
             let fx = (rect.left() + rect.width() * pos as f32).max(rect.left() + rect.height());
             p.rect_filled(Rect::from_min_max(rect.min, pos2(fx, rect.bottom())), 8.0, fill);
@@ -96,14 +96,14 @@ pub fn show(ui: &mut Ui, c: &Colors) {
         while x < lr.right() {
             hp.line_segment(
                 [pos2(x, lr.bottom()), pos2(x + lr.height(), lr.top())],
-                Stroke::new(1.5, c.muted),
+                Stroke::new(1.5_f32, c.muted),
             );
             x += 5.0;
         }
         for xe in [x0, x1] {
             p.line_segment(
                 [pos2(xe, rect.top() + 1.0), pos2(xe, rect.bottom() - 1.0)],
-                Stroke::new(2.0, c.surface),
+                Stroke::new(2.0_f32, c.surface),
             );
         }
     }
@@ -117,7 +117,7 @@ pub fn show(ui: &mut Ui, c: &Colors) {
     let cx = (x0 + x1) / 2.0;
     p.line_segment(
         [pos2(cx, lab.top()), pos2(cx, lab.top() + 4.0)],
-        Stroke::new(2.0, c.muted),
+        Stroke::new(2.0_f32, c.muted),
     );
     p.text(pos2(cx, y), Align2::CENTER_TOP, "12 h 00 – 13 h 00", f.clone(), c.muted);
     p.text(pos2(lab.right(), y), Align2::RIGHT_TOP, "17 h 36", f, c.muted);

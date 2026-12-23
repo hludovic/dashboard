@@ -101,37 +101,37 @@ impl Colors {
         v.override_text_color = Some(self.fg);
         v.panel_fill = self.bg;
         v.window_fill = self.surface;
-        v.window_stroke = Stroke::new(1.0, self.line);
+        v.window_stroke = Stroke::new(1.0_f32, self.line);
         v.extreme_bg_color = self.bg;
         v.faint_bg_color = self.bg;
         v.code_bg_color = self.bg;
         v.hyperlink_color = self.ink;
         v.selection.bg_fill = self.ink_soft;
-        v.selection.stroke = Stroke::new(1.0, self.ink);
-        let line = Stroke::new(1.0, self.line);
-        let ink = Stroke::new(1.0, self.ink);
+        v.selection.stroke = Stroke::new(1.0_f32, self.ink);
+        let line = Stroke::new(1.0_f32, self.line);
+        let ink = Stroke::new(1.0_f32, self.ink);
         let w = &mut v.widgets;
         w.noninteractive.bg_fill = self.surface;
         w.noninteractive.weak_bg_fill = self.surface;
         w.noninteractive.bg_stroke = line;
-        w.noninteractive.fg_stroke = Stroke::new(1.0, self.fg);
+        w.noninteractive.fg_stroke = Stroke::new(1.0_f32, self.fg);
         w.inactive.bg_fill = self.bg;
         w.inactive.weak_bg_fill = self.bg;
         w.inactive.bg_stroke = line;
-        w.inactive.fg_stroke = Stroke::new(1.5, self.fg);
+        w.inactive.fg_stroke = Stroke::new(1.5_f32, self.fg);
         w.hovered.bg_fill = self.ink_soft;
         w.hovered.weak_bg_fill = self.ink_soft;
         w.hovered.bg_stroke = ink;
-        w.hovered.fg_stroke = Stroke::new(1.5, self.ink);
+        w.hovered.fg_stroke = Stroke::new(1.5_f32, self.ink);
         w.active.bg_fill = self.ink_soft;
         w.active.weak_bg_fill = self.ink_soft;
         w.active.bg_stroke = ink;
         // egui prend cette couleur pour le texte en gras : on garde la couleur du texte, pas l'accent
-        w.active.fg_stroke = Stroke::new(1.5, self.fg);
+        w.active.fg_stroke = Stroke::new(1.5_f32, self.fg);
         w.open.bg_fill = self.ink_soft;
         w.open.weak_bg_fill = self.ink_soft;
         w.open.bg_stroke = ink;
-        w.open.fg_stroke = Stroke::new(1.5, self.ink);
+        w.open.fg_stroke = Stroke::new(1.5_f32, self.ink);
         v
     }
 }

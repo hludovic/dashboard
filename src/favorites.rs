@@ -334,7 +334,7 @@ impl Dashboard {
         let asking = self.fav_confirm == Some(f.id);
         let frame = egui::Frame::none()
             .fill(if asking { c.down.gamma_multiply(0.08) } else { c.surface })
-            .stroke(Stroke::new(1.0, if asking { c.down } else { c.line }))
+            .stroke(Stroke::new(1.0_f32, if asking { c.down } else { c.line }))
             .rounding(10.0)
             .inner_margin(Margin::symmetric(10.0, 8.0));
         let second = if f.desc.trim().is_empty() {
@@ -390,7 +390,7 @@ impl Dashboard {
         if !manage {
             let r = ui.interact(rect, ui.id().with(("favori", f.id)), Sense::click());
             if r.hovered() {
-                ui.painter().rect_stroke(rect, 10.0, Stroke::new(1.0, c.ink));
+                ui.painter().rect_stroke(rect, 10.0, Stroke::new(1.0_f32, c.ink));
             }
             let tip = if f.desc.trim().is_empty() {
                 f.url.clone()
@@ -491,7 +491,11 @@ impl Dashboard {
                         let b = egui::Button::new("")
                             .fill(fill)
                             .min_size(vec2(24.0, 24.0))
-                            .stroke(if selected { Stroke::new(2.5, c.fg) } else { Stroke::NONE });
+                            .stroke(if selected {
+                                Stroke::new(2.5_f32, c.fg)
+                            } else {
+                                Stroke::NONE
+                            });
                         if ui.add(b).on_hover_text(col).clicked() {
                             ed.color = Some(col.to_string());
                         }

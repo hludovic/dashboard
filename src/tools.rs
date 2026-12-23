@@ -345,7 +345,7 @@ impl Dashboard {
                             if ui
                                 .add(
                                     egui::Button::new(RichText::new("Effacer").color(c.down))
-                                        .stroke(Stroke::new(1.0, c.down)),
+                                        .stroke(Stroke::new(1.0_f32, c.down)),
                                 )
                                 .clicked()
                             {

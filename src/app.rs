@@ -16,7 +16,7 @@ pub struct Dashboard {
     pub colors: Colors,
     sys_dark: bool,
     last_sys_check: Instant,
-    show_settings: bool,
+    pub show_settings: bool,
     // outils
     pub show_conv: bool,
     pub show_pw: bool,
@@ -116,7 +116,7 @@ impl Dashboard {
                                     ui.painter().rect_stroke(
                                         r,
                                         3.0,
-                                        egui::Stroke::new(1.0, Color32::from_gray(128).gamma_multiply(0.5)),
+                                        egui::Stroke::new(1.0_f32, Color32::from_gray(128).gamma_multiply(0.5)),
                                     );
                                 }
                             });

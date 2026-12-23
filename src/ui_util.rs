@@ -44,7 +44,7 @@ pub fn capitalize(s: &str) -> String {
 pub fn card<R>(ui: &mut Ui, c: &Colors, add: impl FnOnce(&mut Ui) -> R) -> R {
     egui::Frame::none()
         .fill(c.surface)
-        .stroke(Stroke::new(1.0, c.line))
+        .stroke(Stroke::new(1.0_f32, c.line))
         .rounding(14.0)
         .inner_margin(16.0)
         .show(ui, |ui| {
@@ -63,7 +63,7 @@ pub fn eyebrow(ui: &mut Ui, c: &Colors, text: &str) {
 pub fn pill(ui: &mut Ui, text: &str, color: Color32) {
     egui::Frame::none()
         .fill(color.gamma_multiply(0.12))
-        .stroke(Stroke::new(1.0, color.gamma_multiply(0.5)))
+        .stroke(Stroke::new(1.0_f32, color.gamma_multiply(0.5)))
         .rounding(99.0)
         .inner_margin(Margin::symmetric(8.0, 2.0))
         .show(ui, |ui| {
@@ -77,7 +77,7 @@ pub fn primary_button(ui: &mut Ui, c: &Colors, text: &str) -> Response {
         // pas de .strong() : egui remplacerait la couleur du texte par celle du gras
         egui::Button::new(RichText::new(text).color(c.on(c.ink)))
             .fill(c.ink)
-            .stroke(Stroke::new(1.0, c.ink)),
+            .stroke(Stroke::new(1.0_f32, c.ink)),
     )
 }
 
@@ -99,7 +99,7 @@ pub fn avatar(ui: &mut Ui, c: &Colors, color: Color32, text: &str, size: f32) {
 pub fn tile(ui: &mut Ui, c: &Colors, id: impl Hash, draw: impl FnOnce(&mut Ui)) -> Response {
     let inner = egui::Frame::none()
         .fill(c.surface)
-        .stroke(Stroke::new(1.0, c.line))
+        .stroke(Stroke::new(1.0_f32, c.line))
         .rounding(10.0)
         .inner_margin(Margin::symmetric(12.0, 10.0))
         .show(ui, |ui| {
@@ -109,7 +109,7 @@ pub fn tile(ui: &mut Ui, c: &Colors, id: impl Hash, draw: impl FnOnce(&mut Ui)) 
     let rect = inner.response.rect;
     let r = ui.interact(rect, ui.id().with(id), Sense::click());
     if r.hovered() {
-        ui.painter().rect_stroke(rect, 10.0, Stroke::new(1.0, c.ink));
+        ui.painter().rect_stroke(rect, 10.0, Stroke::new(1.0_f32, c.ink));
     }
     r.on_hover_cursor(egui::CursorIcon::PointingHand)
 }

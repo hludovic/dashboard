@@ -137,11 +137,11 @@ impl Dashboard {
                             p.rect_filled(rect, 6.0, c.ink);
                             text = c.on(c.ink);
                             if is_pay {
-                                p.rect_stroke(rect.shrink(1.0), 6.0, Stroke::new(2.0, c.up));
+                                p.rect_stroke(rect.shrink(1.0), 6.0, Stroke::new(2.0_f32, c.up));
                             }
                         } else if is_pay {
                             p.rect_filled(rect, 6.0, c.up.gamma_multiply(0.16));
-                            p.rect_stroke(rect.shrink(0.5), 6.0, Stroke::new(1.5, c.up));
+                            p.rect_stroke(rect.shrink(0.5), 6.0, Stroke::new(1.5_f32, c.up));
                             text = c.up;
                         }
                         p.text(
